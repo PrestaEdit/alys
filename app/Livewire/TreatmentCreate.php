@@ -57,6 +57,108 @@ class TreatmentCreate extends Component
     public int $orderReminderDaysBefore = 3;
     public string $orderReminderTime = '09:00';
 
+    // Duplication d'un traitement existant (ex. changement de cycle)
+    public ?int $duplicateFromId = null;
+    public string $duplicateFromName = '';
+    public bool $archiveSource = true;
+
+    public function mount(): void
+    {
+        $fromId = request()->integer('from');
+        if ($fromId > 0) {
+            $source = Treatment::active()->find($fromId);
+            if ($source) {
+                $this->prefillFrom($source);
+            }
+        }
+    }
+
+    /** Pré-remplit le formulaire avec les réglages d'un traitement existant. */
+    private function prefillFrom(Treatment $source): void
+    {
+        $this->duplicateFromId   = $source->id;
+        $this->duplicateFromName = $source->displayName();
+
+        $this->name            = $source->name;
+        $this->commercialName  = $source->commercial_name ?? '';
+        $this->type            = $source->type === 'medical_act' ? 'cyclic' : $source->type;
+        $this->isMedicalAct    = (bool) $source->is_medical_act;
+        $this->requiresFasting = (bool) $source->requires_fasting;
+        $this->unit            = $source->unit ?? '';
+        $this->color           = $source->color ?? '#6366f1';
+
+        $this->parentTreatmentId = $source->parent_treatment_id;
+        $this->linkedDays        = $source->linked_days ?? 1;
+        if ($this->parentTreatmentId) {
+            $this->type = 'daily';
+        }
+
+        $this->dayOfWeek       = $source->day_of_week ?? 0;
+        $this->frequencyWeeks  = $source->frequency_weeks ?? 4;
+        $this->recurrenceStart = $source->recurrence_start?->toDateString() ?? '';
+
+        $this->showWidget = (bool) $source->show_widget;
+        $this->widgetIcon = $source->widget_icon ?? 'pill';
+
+        if ($source->hasDayPartDoses()) {
+            $this->dosageMode  = 'dayparts';
+            $this->doseMorning = $source->dose_morning !== null ? (float) $source->dose_morning : 0;
+            $this->doseNoon    = $source->dose_noon    !== null ? (float) $source->dose_noon    : 0;
+            $this->doseEvening = $source->dose_evening !== null ? (float) $source->dose_evening : 0;
+        } elseif ($source->hasIntervalDose()) {
+            $this->dosageMode  = 'interval';
+            $this->currentDose = (float) ($source->current_dose ?? 0);
+            $this->timesPerDay = $source->times_per_day ?? 4;
+        } else {
+            $this->dosageMode  = 'single';
+            $this->currentDose = (float) ($source->current_dose ?? 0);
+        }
+
+        $this->notificationEnabled     = (bool) $source->notification_enabled;
+        $this->notificationTimeMorning = $source->notification_time_morning ?? '08:00';
+        $this->notificationTimeNoon    = $source->notification_time_noon    ?? '12:30';
+        $this->notificationTimeEvening = $source->notification_time_evening ?? '20:00';
+        $this->orderReminderEnabled    = (bool) $source->order_reminder_enabled;
+        $this->orderReminderDaysBefore = (int) ($source->order_reminder_days_before ?? 3);
+        $this->orderReminderTime       = $source->order_reminder_time ?? '09:00';
+    }
+
+    /**
+     * Archive le traitement d'origine d'une duplication et rattache ses
+     * traitements liés au nouveau, pour qu'ils suivent le nouveau cycle.
+     */
+    private function archiveDuplicatedSource(Treatment $new): void
+    {
+        $source = Treatment::active()->find($this->duplicateFromId);
+        if (! $source || $source->id === $new->id) {
+            return;
+        }
+
+        $scheduler = app(\App\Services\NotificationScheduler::class);
+        $scheduler->cancelForTreatment($source);
+        $source->archive();
+
+        $children = Treatment::active()->where('parent_treatment_id', $source->id)->get();
+        if ($children->isEmpty()) {
+            return;
+        }
+
+        $today = Carbon::today()->toDateString();
+        $sourceEventIds = CalendarEvent::where('treatment_id', $source->id)->pluck('id');
+
+        foreach ($children as $child) {
+            // Les blocs à venir rattachés à l'ancien cycle n'ont plus lieu d'être ;
+            // le passé est conservé comme historique.
+            CalendarEvent::where('treatment_id', $child->id)
+                ->whereIn('parent_event_id', $sourceEventIds)
+                ->whereDate('scheduled_date', '>', $today)
+                ->delete();
+            $child->update(['parent_treatment_id' => $new->id]);
+        }
+
+        app(\App\Services\LinkedEventSync::class)->syncChildrenOf($new);
+    }
+
     public function incrementOrderReminderDays(): void
     {
         $this->orderReminderDaysBefore = min(60, $this->orderReminderDaysBefore + 1);
@@ -434,6 +536,10 @@ class TreatmentCreate extends Component
         }
 
         app(\App\Services\NotificationScheduler::class)->scheduleForTreatment($treatment);
+
+        if ($this->duplicateFromId && $this->archiveSource) {
+            $this->archiveDuplicatedSource($treatment);
+        }
 
         session()->flash('success', __('treatments.created'));
         $this->redirect(route('treatments'), navigate: false);

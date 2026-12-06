@@ -14,7 +14,7 @@
         </button>
         @endif
         <div>
-            <h1 class="text-base font-extrabold text-slate-900">{{ __('treatments.title_create') }}</h1>
+            <h1 class="text-base font-extrabold text-slate-900">{{ $duplicateFromId ? __('treatments.title_duplicate') : __('treatments.title_create') }}</h1>
             <p class="text-xs text-slate-400">{{ __('treatments.step_of', ['current' => array_search($step, $applicableSteps) + 1, 'total' => count($applicableSteps)]) }}</p>
         </div>
     </div>
@@ -666,6 +666,17 @@
         </div>
         @endif
     </div>
+
+    @if($duplicateFromId)
+    <label class="flex items-start gap-3 bg-white rounded-2xl p-4 shadow-sm mb-4 cursor-pointer">
+        <input type="checkbox" wire:model.live="archiveSource"
+               class="mt-0.5 w-4 h-4 rounded border-slate-300 text-sky-500 focus:ring-sky-400">
+        <span>
+            <span class="block text-xs font-semibold text-slate-700">{{ __('treatments.duplicate_archive_source', ['name' => $duplicateFromName]) }}</span>
+            <span class="block text-[11px] text-slate-500 mt-0.5">{{ __('treatments.duplicate_archive_source_hint') }}</span>
+        </span>
+    </label>
+    @endif
 
     <div class="flex gap-3">
         <button wire:click="prevStep"

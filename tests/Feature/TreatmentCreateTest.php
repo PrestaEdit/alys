@@ -100,3 +100,34 @@ it('updatedType resets step when cyclic step becomes inapplicable', function () 
         ->set('type', 'daily') // step 4 no longer applicable
         ->assertSet('step', 1);
 });
+
+it('pré-remplit le formulaire depuis le traitement à dupliquer', function () {
+    $this->seed(\Database\Seeders\DatabaseSeeder::class);
+    $vcr = \App\Models\Treatment::where('name', 'VCR')->first();
+
+    Livewire::withQueryParams(['from' => $vcr->id])
+        ->test(TreatmentCreate::class)
+        ->assertSet('duplicateFromId', $vcr->id)
+        ->assertSet('name', 'VCR')
+        ->assertSet('type', $vcr->type)
+        ->assertSet('frequencyWeeks', $vcr->frequency_weeks)
+        ->assertSet('archiveSource', true);
+});
+
+it('archive l\'original et rattache ses traitements liés à la copie', function () {
+    $this->seed(\Database\Seeders\DatabaseSeeder::class);
+    $vcr  = \App\Models\Treatment::where('name', 'VCR')->first();
+    $dexa = \App\Models\Treatment::where('name', 'Dexaméthasone')->first();
+
+    Livewire::withQueryParams(['from' => $vcr->id])
+        ->test(TreatmentCreate::class)
+        ->set('recurrenceStart', now()->addDays(3)->toDateString())
+        ->call('save');
+
+    $copy = \App\Models\Treatment::where('name', 'VCR')->whereNull('archived_at')->first();
+
+    expect($vcr->fresh()->archived_at)->not->toBeNull();
+    expect($copy)->not->toBeNull();
+    expect($copy->id)->not->toBe($vcr->id);
+    expect($dexa->fresh()->parent_treatment_id)->toBe($copy->id);
+});

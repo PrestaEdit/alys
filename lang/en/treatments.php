@@ -199,4 +199,10 @@ return [
     'pause_validation_from_past' => 'The pause cannot start in the past.',
     'pause_validation_from_far' => 'The pause must start within the next :days days.',
     'pause_validation_until' => 'The last day of pause must be after the start.',
+    'title_duplicate' => 'Duplicate treatment',
+    'panel_duplicate' => 'Duplicate',
+    'duplicate' => 'Duplicate this treatment',
+    'duplicate_description' => 'Creates a prefilled copy of this treatment, for example to start a new cycle with another date or frequency.',
+    'duplicate_archive_source' => 'Archive “:name” on creation',
+    'duplicate_archive_source_hint' => 'The original treatment and its upcoming occurrences go away; linked treatments follow the copy.',
 ];

@@ -199,4 +199,10 @@ return [
     'pause_validation_from_past' => 'La pause ne peut pas commencer dans le passé.',
     'pause_validation_from_far' => 'La pause doit commencer dans les :days prochains jours.',
     'pause_validation_until' => 'Le dernier jour de pause doit être après le début.',
+    'title_duplicate' => 'Dupliquer le traitement',
+    'panel_duplicate' => 'Dupliquer',
+    'duplicate' => 'Dupliquer ce traitement',
+    'duplicate_description' => 'Crée une copie pré-remplie de ce traitement, par exemple pour démarrer un nouveau cycle avec une autre date ou fréquence.',
+    'duplicate_archive_source' => 'Archiver « :name » à la création',
+    'duplicate_archive_source_hint' => 'Le traitement d\'origine et ses prochaines occurrences disparaissent ; les traitements liés suivent la copie.',
 ];

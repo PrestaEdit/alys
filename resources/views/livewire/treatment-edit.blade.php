@@ -635,5 +635,15 @@
     </div>
     @endif
 
+    {{-- Dupliquer (ex. pour démarrer un nouveau cycle) --}}
+    <div class="bg-white rounded-2xl p-5 shadow-sm mb-4">
+        <p class="text-xs font-bold text-slate-500 uppercase tracking-wide mb-2">{{ __('treatments.panel_duplicate') }}</p>
+        <p class="text-xs text-slate-400 mb-4">{{ __('treatments.duplicate_description') }}</p>
+        <a href="{{ route('treatments.create', ['from' => $treatment->id]) }}"
+           class="block w-full py-3 rounded-xl text-sm font-bold text-center text-sky-600 bg-sky-50 border border-sky-200 hover:bg-sky-100 transition-colors">
+            {{ __('treatments.duplicate') }}
+        </a>
+    </div>
+
     </div>{{-- /p-4 max-w-lg --}}
 </div>
