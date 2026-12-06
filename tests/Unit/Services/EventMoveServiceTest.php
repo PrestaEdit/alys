@@ -143,6 +143,36 @@ it('moving the first day of a child block shifts its siblings and leaves the par
     }
 });
 
+it('moving a middle day of a child block shifts it and the following days only', function () {
+    $vcr = Treatment::where('name', 'VCR')->first();
+
+    $vcrEvent = CalendarEvent::where('treatment_id', $vcr->id)->first();
+    $vcrDateBefore = $vcrEvent->scheduled_date->toDateString();
+
+    $datesBefore = CalendarEvent::where('parent_event_id', $vcrEvent->id)
+        ->orderBy('scheduled_date')
+        ->get()
+        ->mapWithKeys(fn($e) => [$e->id => $e->scheduled_date->toDateString()])
+        ->toArray();
+    $ids = array_keys($datesBefore);
+    expect(count($ids))->toBeGreaterThanOrEqual(3);
+
+    // Move day 2 (third day) by +1
+    $movedId = $ids[2];
+    $this->service->move(CalendarEvent::find($movedId), Carbon::parse($datesBefore[$movedId])->addDay()->toDateString());
+
+    // Parent untouched
+    expect($vcrEvent->fresh()->scheduled_date->toDateString())->toBe($vcrDateBefore);
+
+    foreach ($ids as $i => $id) {
+        $after = CalendarEvent::find($id)->scheduled_date->toDateString();
+        $expected = $i < 2
+            ? $datesBefore[$id]
+            : Carbon::parse($datesBefore[$id])->addDay()->toDateString();
+        expect($after)->toBe($expected);
+    }
+});
+
 it('moving a non-IT-MTTX event does not affect MTX', function () {
     $hopital = Treatment::where('name', 'Hôpital')->first();
     $mtx = Treatment::where('name', 'MTX')->first();

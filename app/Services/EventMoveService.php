@@ -20,7 +20,8 @@ class EventMoveService
         $event->save();
 
         if ($event->parent_event_id !== null) {
-            // Enfant : décale les jours suivants du bloc, ne touche pas au parent.
+            // Enfant : décale les jours suivants du bloc (les jours précédents
+            // restent en place), ne touche pas au parent.
             $this->shiftSiblingEvents($event, $previousDate, $newDate);
             return;
         }
@@ -52,6 +53,7 @@ class EventMoveService
 
         CalendarEvent::where('parent_event_id', $moved->parent_event_id)
             ->where('id', '!=', $moved->id)
+            ->whereDate('scheduled_date', '>=', $previousDate)
             ->get()
             ->each(function (CalendarEvent $sibling) use ($delta) {
                 if ($sibling->original_date === null) {

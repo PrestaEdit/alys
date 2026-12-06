@@ -22,8 +22,8 @@ class BlockShiftService
     private const DAYPARTS = ['morning', 'noon', 'evening'];
 
     /**
-     * @param CalendarEvent $anchor  N'importe quel event du bloc à décaler (celui affiché comme "porteur").
-     * @param string        $newDate Nouvelle date du premier jour du bloc.
+     * @param CalendarEvent $anchor  L'event du bloc à déplacer ; lui et les jours suivants sont décalés.
+     * @param string        $newDate Nouvelle date de l'event déplacé.
      * @param string        $moment  'morning' | 'noon' | 'evening' — première prise du bloc décalé.
      */
     public function shift(CalendarEvent $anchor, string $newDate, string $moment): void
@@ -42,15 +42,20 @@ class BlockShiftService
             throw new \InvalidArgumentException("Treatment does not use daypart {$moment}");
         }
 
+        // Seuls le jour déplacé et les jours suivants du bloc bougent ; les
+        // jours précédents (souvent déjà pris) restent en place.
+        $anchorPrevDate = $anchor->scheduled_date->toDateString();
         $blockEvents = CalendarEvent::where('parent_event_id', $anchor->parent_event_id)
+            ->where(fn ($q) => $q
+                ->whereDate('scheduled_date', '>=', $anchorPrevDate)
+                ->orWhere('id', $anchor->id))
             ->orderBy('scheduled_date')
             ->orderBy('id')
             ->get();
 
         if ($blockEvents->isEmpty()) return;
 
-        // 1) Shift all existing events by delta (anchor's current date → newDate).
-        $anchorPrevDate = $anchor->scheduled_date->toDateString();
+        // 1) Shift the anchor and following events by delta (anchor's current date → newDate).
         $delta = Carbon::parse($anchorPrevDate)->diffInDays(Carbon::parse($newDate), false);
 
         foreach ($blockEvents as $event) {
@@ -69,7 +74,7 @@ class BlockShiftService
             return; // Nothing to skip, block just moved.
         }
 
-        $first = $blockEvents->first();
+        $first = $blockEvents->firstWhere('id', $anchor->id);
         foreach (array_slice($activeDayparts, 0, $skippedAtStart) as $dp) {
             $first->{'skip_' . $dp} = true;
         }

@@ -136,26 +136,10 @@ class CalendarService
             ->notPaused()
             ->get();
 
-        // "Porteur" du bloc = jour à partir duquel on peut décaler le bloc.
-        // Priorité au premier jour restant (≥ aujourd'hui) pour qu'un bloc dont
-        // le début est passé reste manipulable ; fallback sur le min global si
-        // tout le bloc est passé.
-        $today = Carbon::today()->toDateString();
-        $parentEventIds = $calendarEvents->pluck('parent_event_id')->filter()->unique()->values();
-        $firstDateByParent = $parentEventIds->isEmpty()
-            ? collect()
-            : CalendarEvent::whereIn('parent_event_id', $parentEventIds)
-                ->where('is_cancelled', false)
-                ->selectRaw('parent_event_id, MIN(scheduled_date) as first_overall, MIN(CASE WHEN scheduled_date >= ? THEN scheduled_date END) as first_future', [$today])
-                ->groupBy('parent_event_id')
-                ->get()
-                ->mapWithKeys(fn($row) => [
-                    $row->parent_event_id => $row->first_future ?? $row->first_overall,
-                ]);
-
         foreach ($calendarEvents as $event) {
-            $canMove = $event->parent_event_id === null
-                || $firstDateByParent->get($event->parent_event_id) === $dateStr;
+            // Chaque jour d'un bloc lié est déplaçable indépendamment de son
+            // parent : les jours suivants du bloc suivent le déplacement.
+            $canMove = true;
 
             $dayparts = $this->buildDaypartsForEvent($event);
 

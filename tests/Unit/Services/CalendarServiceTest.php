@@ -138,3 +138,16 @@ it('getEventsForMonth still returns treatments when personal_events table is mis
     expect($month)->toBeArray();
     expect($month)->toHaveKey('2026-04-15');
 });
+
+it('every day of a linked block can be moved, not only the first one', function () {
+    $vcr = Treatment::where('name', 'VCR')->first();
+    $vcrEvent = CalendarEvent::where('treatment_id', $vcr->id)->orderBy('scheduled_date')->first();
+    $child = CalendarEvent::where('parent_event_id', $vcrEvent->id)
+        ->orderBy('scheduled_date')->skip(2)->first();
+
+    $events = $this->service->getEventsForDay(Carbon::parse($child->scheduled_date));
+    $entry = collect($events)->firstWhere('id', $child->id);
+
+    expect($entry)->not->toBeNull();
+    expect($entry['can_move'])->toBeTrue();
+});
