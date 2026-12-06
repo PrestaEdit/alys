@@ -97,14 +97,27 @@
     </button>
     @endif
 
-    <p class="text-center text-xs text-slate-300 mt-2">v{{ config('nativephp.version') }}</p>
-
-    <div class="text-xs text-slate-400 mt-4">
-        <p>{{ __('settings.attributions') }} :</p>
-        <ul class="list-disc list-inside mt-1">
-            <li>{{ __('settings.attributions_medical') }} : <a href="https://healthicons.org" class="underline">healthicons.org</a> (MIT)</li>
-            <li>{{ __('settings.attributions_emoji') }} : <a href="https://github.com/jdecked/twemoji" class="underline">Twemoji</a> (© {{ __('settings.attributions_emoji_owner') }}, <a href="https://creativecommons.org/licenses/by/4.0/" class="underline">CC-BY 4.0</a>)</li>
+    {{-- Crédits : même carte que les autres sections --}}
+    <div class="bg-white rounded-2xl p-5 shadow-sm mb-4">
+        <p class="text-xs font-bold text-slate-500 uppercase tracking-wide mb-3">{{ __('settings.attributions') }}</p>
+        <ul class="space-y-3">
+            <li>
+                <p class="text-sm text-slate-700">{{ __('settings.attributions_medical') }}</p>
+                <p class="text-xs text-slate-400 mt-0.5">
+                    <a href="https://healthicons.org" class="text-sky-500 underline">healthicons.org</a> · MIT
+                </p>
+            </li>
+            <li class="border-t border-slate-100 pt-3">
+                <p class="text-sm text-slate-700">{{ __('settings.attributions_emoji') }}</p>
+                <p class="text-xs text-slate-400 mt-0.5">
+                    <a href="https://github.com/jdecked/twemoji" class="text-sky-500 underline">Twemoji</a>
+                    · © {{ __('settings.attributions_emoji_owner') }}
+                    · <a href="https://creativecommons.org/licenses/by/4.0/" class="text-sky-500 underline">CC-BY 4.0</a>
+                </p>
+            </li>
         </ul>
     </div>
+
+    <p class="text-center text-xs text-slate-300 mt-2 mb-4">v{{ config('nativephp.version') }}</p>
 
 </div>
