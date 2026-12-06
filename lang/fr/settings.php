@@ -34,4 +34,10 @@ return [
     'attributions_medical' => 'Icônes médicales',
     'attributions_emoji'   => 'Icônes emoji',
     'attributions_emoji_owner' => 'Twitter, Inc. et autres contributeurs',
+    'vendor_help_title' => 'Pour recevoir les rappels à l\'heure',
+    'vendor_help_intro' => 'Sur ce téléphone, le système bloque les rappels quand Alys est fermée : ils n\'arrivent qu\'à l\'ouverture de l\'app. Deux réglages à faire une seule fois :',
+    'vendor_help_autostart' => 'Activer « Démarrage automatique » pour Alys.',
+    'vendor_help_battery' => 'Dans l\'économiseur de batterie d\'Alys, choisir « Pas de restriction ».',
+    'vendor_help_open' => 'Ouvrir le réglage',
+    'vendor_help_done' => 'C\'est fait',
 ];

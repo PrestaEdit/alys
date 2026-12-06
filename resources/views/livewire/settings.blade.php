@@ -97,6 +97,45 @@
     </button>
     @endif
 
+    {{-- Aide constructeur : rappels bloqués quand l'app est fermée --}}
+    @if($showVendorHelp)
+    <div class="fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl p-6 max-w-sm w-full shadow-xl">
+            <h2 class="text-base font-extrabold text-slate-900 mb-2">{{ __('settings.vendor_help_title') }}</h2>
+            <p class="text-xs text-slate-500 mb-4">{{ __('settings.vendor_help_intro') }}</p>
+
+            <ol class="space-y-3 mb-5">
+                <li class="flex gap-3">
+                    <span class="w-5 h-5 rounded-full bg-sky-100 text-sky-600 text-xs font-bold flex items-center justify-center flex-shrink-0">1</span>
+                    <div class="flex-1">
+                        <p class="text-sm text-slate-700">{{ __('settings.vendor_help_autostart') }}</p>
+                        <button wire:click="openVendorSettings('autostart')"
+                                class="mt-1.5 text-xs font-semibold text-sky-500 hover:text-sky-600">
+                            {{ __('settings.vendor_help_open') }} →
+                        </button>
+                    </div>
+                </li>
+                <li class="flex gap-3">
+                    <span class="w-5 h-5 rounded-full bg-sky-100 text-sky-600 text-xs font-bold flex items-center justify-center flex-shrink-0">2</span>
+                    <div class="flex-1">
+                        <p class="text-sm text-slate-700">{{ __('settings.vendor_help_battery') }}</p>
+                        <button wire:click="openVendorSettings('battery')"
+                                class="mt-1.5 text-xs font-semibold text-sky-500 hover:text-sky-600">
+                            {{ __('settings.vendor_help_open') }} →
+                        </button>
+                    </div>
+                </li>
+            </ol>
+
+            <button wire:click="closeVendorHelp"
+                    class="w-full py-2.5 rounded-xl text-sm font-bold text-white transition-colors hover:opacity-90"
+                    style="background: linear-gradient(135deg, #0ea5e9, #6366f1);">
+                {{ __('settings.vendor_help_done') }}
+            </button>
+        </div>
+    </div>
+    @endif
+
     {{-- Crédits : même carte que les autres sections --}}
     <div class="bg-white rounded-2xl p-5 shadow-sm mb-4">
         <p class="text-xs font-bold text-slate-500 uppercase tracking-wide mb-3">{{ __('settings.attributions') }}</p>

@@ -22,6 +22,11 @@
             "name": "Battery.CheckStatus",
             "android": "app.prestaedit.alys.battery.BatteryFunctions.CheckStatus",
             "description": "Check if the app is exempt from battery optimization"
+        },
+        {
+            "name": "Battery.OpenVendorSettings",
+            "android": "app.prestaedit.alys.battery.BatteryFunctions.OpenVendorSettings",
+            "description": "Open the manufacturer autostart / app battery screen (Xiaomi, Oppo...)"
         }
     ],
     "android": {

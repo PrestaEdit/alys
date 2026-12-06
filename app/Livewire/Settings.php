@@ -10,6 +10,17 @@ use App\Support\Platform;
 
 class Settings extends Component
 {
+    /**
+     * Constructeurs dont la surcouche bloque les alarmes d'une app fermée,
+     * même avec l'exemption d'optimisation de batterie standard d'Android.
+     */
+    private const AGGRESSIVE_VENDORS = [
+        'xiaomi', 'redmi', 'poco', 'oppo', 'oneplus', 'realme', 'huawei', 'honor', 'vivo',
+    ];
+
+    /** Aide « rappels en retard » propre au constructeur. */
+    public bool $showVendorHelp = false;
+
     public function setLocale(string $locale): void
     {
         if (! in_array($locale, ['fr', 'en'], true)) {
@@ -64,11 +75,42 @@ class Settings extends Component
         }
 
         $result = nativephp_call('Battery.CheckStatus', '{}');
+        $this->offerVendorHelp((string) ($result['manufacturer'] ?? ''));
+
         if (($result['unrestricted'] ?? false) === true) {
             return; // déjà exempt
         }
 
         nativephp_call('Battery.RequestUnrestricted', '{}');
+    }
+
+    /**
+     * Sur Xiaomi, Oppo… l'exemption standard ne suffit pas : sans « démarrage
+     * automatique » et sans « pas de restriction », les rappels n'arrivent qu'à
+     * l'ouverture de l'app. On affiche la marche à suivre.
+     */
+    private function offerVendorHelp(string $manufacturer): void
+    {
+        if (in_array(strtolower(trim($manufacturer)), self::AGGRESSIVE_VENDORS, true)) {
+            $this->showVendorHelp = true;
+        }
+    }
+
+    public function openVendorSettings(string $target): void
+    {
+        if (! in_array($target, ['autostart', 'battery'], true)) {
+            return;
+        }
+        if (! function_exists('nativephp_call') || ! Platform::isAndroid()) {
+            return;
+        }
+
+        nativephp_call('Battery.OpenVendorSettings', json_encode(['target' => $target]));
+    }
+
+    public function closeVendorHelp(): void
+    {
+        $this->showVendorHelp = false;
     }
 
     public function diagNotifications(): void
