@@ -91,6 +91,11 @@ class Settings extends Component
      */
     private function offerVendorHelp(string $manufacturer): void
     {
+        // Une seule fois : l'état des réglages constructeur n'est pas lisible,
+        // on ne harcèle donc pas l'utilisateur qui a déjà fait la manip.
+        if (Setting::get('vendor_help_done', '0') === '1') {
+            return;
+        }
         if (in_array(strtolower(trim($manufacturer)), self::AGGRESSIVE_VENDORS, true)) {
             $this->showVendorHelp = true;
         }
@@ -110,6 +115,7 @@ class Settings extends Component
 
     public function closeVendorHelp(): void
     {
+        Setting::set('vendor_help_done', '1');
         $this->showVendorHelp = false;
     }
 
